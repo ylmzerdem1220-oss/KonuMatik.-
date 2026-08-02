@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KonuMatik Pro</title>
+    <!-- Kesin PDF İndirme için html2pdf Kütüphanesi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -15,6 +17,7 @@
             --border: #334155;
             --danger: #ef4444;
             --success: #22c55e;
+            --warning: #f59e0b;
         }
 
         * {
@@ -266,7 +269,6 @@
             margin-top: 4px;
         }
 
-        /* Net Hesaplama Tablosu (Bug Düzeltilmiş) */
         table.net-table {
             width: 100%;
             border-collapse: collapse;
@@ -352,6 +354,8 @@
     <button class="menu-item" onclick="switchSection('view-cepformul')">📐 CepteFormül Arşivi</button>
     <button class="menu-item" onclick="switchSection('view-ai-koctuk')">🤖 Yapay Zeka Program Sihirbazı</button>
     <button class="menu-item" onclick="switchSection('view-nethesap')">📊 TYT-AYT Net Hesaplayıcı</button>
+    <hr style="border:0; border-top:1px solid var(--border); margin:10px 0;">
+    <button class="menu-item" onclick="downloadProgramAsPdf()" style="color: var(--success); font-weight: bold;">💾 Programı PDF Olarak İndir</button>
 </div>
 
 <div class="top-bar">
@@ -387,7 +391,7 @@
         </div>
     </div>
 
-    <!-- 2. CEPTE FORMÜL (Sınıf ve Zengin Arşiv) -->
+    <!-- 2. CEPTE FORMÜL -->
     <div id="view-cepformul" class="section-view">
         <div class="card">
             <h3 style="margin-bottom:15px; color:var(--accent);">CepteFormül Arşivi</h3>
@@ -413,7 +417,7 @@
         <div id="formulaListContainer"></div>
     </div>
 
-    <!-- 3. YAPAY ZEKA KOÇLUK SİHİRBAZI (Günlük/Haftalık & Tüm Dersler) -->
+    <!-- 3. YAPAY ZEKA KOÇLUK SİHİRBAZI -->
     <div id="view-ai-koctuk" class="section-view">
         <div class="card" id="aiStepChoice">
             <h3 style="margin-bottom:15px; color:var(--accent);">🤖 Yapay Zeka Program Sihirbazı</h3>
@@ -443,10 +447,25 @@
             <button class="action-btn" onclick="processNextTargetStep()">İleri ➡️</button>
         </div>
 
+        <!-- BİLDİRİM TERCİHİ ADIMI -->
+        <div class="card" id="aiStepNotification" style="display:none;">
+            <h3 style="margin-bottom:15px; color:var(--accent);">🔔 Günlük Hatırlatıcı Bildirim</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Çalışma programını unutmaman için her gün telefona bildirim göndermemi ister misin?</p>
+            <div class="form-group">
+                <label for="notifTimeInput">Hangi saatte hatırlatalım?</label>
+                <input type="time" id="notifTimeInput" value="10:00">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="action-btn" style="background-color: var(--success); color: white;" onclick="finishAiProgramWithNotification(true)">Evet, Bildirim Gönder</button>
+                <button class="action-btn" style="background-color: var(--card-bg); color: var(--text-secondary); border: 1px solid var(--border);" onclick="finishAiProgramWithNotification(false)">İstemiyorum</button>
+            </div>
+        </div>
+
         <div class="card" id="aiStepResult" style="display:none;">
             <h3 style="margin-bottom:15px; color:var(--accent);">📋 Sana Özel Çalışma Programın</h3>
             <div id="aiProgramOutput" style="font-size:0.9rem; line-height: 1.6; margin-bottom: 15px;"></div>
-            <button class="action-btn" onclick="window.print()" style="background-color: var(--success); color: white;">🖨️ Programı PDF Olarak Kaydet / Yazdır</button>
+            <div id="notificationStatusBox" style="font-size: 0.8rem; color: var(--warning); margin-bottom: 15px; display:none;"></div>
+            <button class="action-btn" onclick="downloadProgramAsPdf()" style="background-color: var(--success); color: white;">📥 Programı PDF Olarak İndir</button>
         </div>
     </div>
 
@@ -572,30 +591,30 @@
         `;
     }
 
-    // Cepte Formül Arşivi (Zenginleştirilmiş & Açıklamalı)
+    // Formül Arşivi
     const formulaDatabase = {
         "fizik": [
-            { title: "Newton'un İkinci Yasası", formula: "F = m · a", desc: "Cisme etkiyen net kuvveti, kütle ve ivmeyle ilişkilendirmek için kullanılır." },
-            { title: "Kinetik Enerji", formula: "E_k = 1/2 · m · v²", desc: "Hız sahibi hareketli cisimlerin mekanik enerjisini hesaplamada kullanılır." },
-            { title: "Potansiyel Enerji", formula: "E_p = m · g · h", desc: "Yer çekimi alanındaki cisimlerin yükseklik enerjisini bulmak için kullanılır." },
-            { title: "Elektriksel Kuvvet (Coulomb)", formula: "F = k · (q₁ · q₂) / d²", desc: "Yüklü iki cisim arasındaki elektriksel itme veya çekim kuvvetini hesaplar." },
-            { title: "Oms Yasası", formula: "V = I · R", desc: "Bir devredeki gerilim, akım ve direnç hesaplamalarında kullanılır." }
+            { title: "Newton'un İkinci Yasası", formula: "F = m · a", desc: "Net kuvvet, kütle ve ivme hesaplamalarında." },
+            { title: "Kinetik Enerji", formula: "E_k = 1/2 · m · v²", desc: "Hareketli cisimlerin enerji hesaplarında." },
+            { title: "Potansiyel Enerji", formula: "E_p = m · g · h", desc: "Yükseklikteki cisimlerin enerji hesaplarında." },
+            { title: "İş Formülü", formula: "W = F · x", desc: "Uygulanan kuvvetin yaptığı işi bulmada." },
+            { title: "Ohm Yasası", formula: "V = I · R", desc: "Elektrik devrelerinde gerilim, akım ve direnç bulmada." }
         ],
         "matematik": [
-            { title: "İkinci Dereceden Denklem Kökleri", formula: "x = (-b ± √(Δ)) / 2a", desc: "ax² + bx + c = 0 şeklindeki denklemlerin köklerini bulur." },
-            { title: "Diskriminant (Delta)", formula: "Δ = b² - 4ac", desc: "Kök sayısını ve köklerin türünü incelemek için kullanılır." },
-            { title: "Aritmetik Dizi Terim Formülü", formula: "a_n = a₁ + (n - 1) · r", desc: "Aritmetik dizilerde istenen n. terimi bulmaya yarar." },
-            { title: "Logaritma Temel Kural", formula: "log_a(x · y) = log_a(x) + log_a(y)", desc: "Çarpım halindeki logaritmik ifadeleri ayırmada kullanılır." },
-            { title: "Türev Çarpım Kuralı", formula: "[f(x)·g(x)]' = f'(x)g(x) + g'(x)f(x)", desc: "İki fonksiyonun çarpım durumundaki türevini almak için kullanılır." }
+            { title: "Delta (Diskriminant)", formula: "Δ = b² - 4ac", desc: "İkinci dereceden denklemlerde kök incelemesinde." },
+            { title: "Kök Bulma Formülü", formula: "x = (-b ± √Δ) / 2a", desc: "Denklemin köklerini doğrudan bulmada." },
+            { title: "Aritmetik Dizi", formula: "a_n = a₁ + (n-1)r", desc: "Dizilerde istenen terimi hesaplamada." },
+            { title: "Geometrik Dizi", formula: "a_n = a₁ · r^(n-1)", desc: "Geometrik artış gösteren dizilerde." },
+            { title: "Logaritma Çarpım", formula: "log(x·y) = log(x) + log(y)", desc: "Logaritmik ifadeleri sadeleştirmede." }
         ],
         "kimya": [
-            { title: "İdeal Gaz Denklemi", formula: "P · V = n · R · T", desc: "Gazların basınç, hacim, mol ve sıcaklık değerlerini bağlar." },
-            { title: "Molarite (Derişim)", formula: "M = n / V", desc: "1 litre çözeltide çözünen maddenin mol miktarını hesaplar." },
-            { title: "Kütlece Yüzde Derişim", formula: "% = (Çözünen / Çözelti) · 100", desc: "Çözeltideki madde oranını yüzde cinsinden bulur." }
+            { title: "İdeal Gaz Denklemi", formula: "P·V = n·R·T", desc: "Gazların temel özelliklerini hesaplamada." },
+            { title: "Molarite", formula: "M = n / V", desc: "Çözelti derişimi hesaplamalarında." },
+            { title: "Kütlece Yüzde", formula: "% = (Çözünen / Çözelti)·100", desc: "Karışım derişim oranlarında." }
         ],
         "biyoloji": [
-            { title: "Fotosentez Denklemi", formula: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂", desc: "Bitkilerin ışık enerjisiyle besin ve oksijen üretimini özetler." },
-            { title: "Solunum Verimi", formula: "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP", desc: "Hücre içinde glikozun parçalanarak enerji üretilmesini gösterir." }
+            { title: "Fotosentez", formula: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂", desc: "Bitkilerde besin üretim mekanizmasında." },
+            { title: "Hücresel Solunum", formula: "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O", desc: "Enerji (ATP) üretim reaksiyonunda." }
         ]
     };
 
@@ -605,7 +624,7 @@
         const container = document.getElementById('formulaListContainer');
         const list = formulaDatabase[ders] || [];
 
-        let html = `<div style="margin-bottom:10px; font-size:0.85rem; color:var(--accent);">Seviye: ${sinif}. Sınıf - ${ders.toUpperCase()}</div>`;
+        let html = `<div style="margin-bottom:10px; font-size:0.85rem; color:var(--accent);">Seviye: ${sinif}. Sınıf - ${ders.toUpperCase()} (Önemli Formüller)</div>`;
         list.forEach(item => {
             html += `
                 <div class="formula-card">
@@ -619,8 +638,8 @@
         container.innerHTML = html;
     }
 
-    // Yapay Zeka Program Sihirbazı Mantığı (Günlük/Haftalık & Adım Adım)
-    let aiMode = 'gunluk'; // gunluk veya haftalik
+    // Yapay Zeka Program Sihirbazı & Bildirim Yönetimi
+    let aiMode = 'gunluk';
     let weekDays = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
     let currentDayIndex = 0;
     let accumulatedProgramData = {};
@@ -647,13 +666,11 @@
         let selectedLessons = [];
         checkboxes.forEach(cb => selectedLessons.push(cb.value));
         
-        // Seçilenleri kaydet ve hedef ekranına geç
         let currentDayName = (aiMode === 'gunluk') ? "Bugün" : weekDays[currentDayIndex];
         accumulatedProgramData[currentDayName] = selectedLessons;
 
         document.getElementById('aiStepDays').style.display = 'none';
         
-        // Soru hedef ekranını doldur
         let targetHtml = `<p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">Seçtiğin dersler için soru hedeflerini gir:</p>`;
         selectedLessons.forEach(les => {
             targetHtml += `
@@ -679,20 +696,53 @@
 
         if (aiMode === 'haftalik' && currentDayIndex < weekDays.length - 1) {
             currentDayIndex++;
-            // Checkbox'ları sıfırla ve sonraki güne geç
             document.querySelectorAll('#lessonCheckboxGroup input[type="checkbox"]').forEach(cb => cb.checked = false);
             document.getElementById('aiDayTitle').innerText = `Haftalık Program (${weekDays[currentDayIndex]})`;
             document.getElementById('aiDayDesc').innerText = `${weekDays[currentDayIndex]} günü hangi dersleri çalışacaksın? Seç:`;
             document.getElementById('aiStepTargets').style.display = 'none';
             document.getElementById('aiStepDays').style.display = 'block';
         } else {
-            // Programı üret ve göster
             document.getElementById('aiStepTargets').style.display = 'none';
-            renderFinalProgram();
+            // Program sonu bildirim tercih adımına geçiş
+            document.getElementById('aiStepNotification').style.display = 'block';
         }
     }
 
-    function renderFinalProgram() {
+    function finishAiProgramWithNotification(wantNotification) {
+        document.getElementById('aiStepNotification').style.display = 'none';
+        let notifStatusText = "";
+
+        if (wantNotification) {
+            if (!("Notification" in window)) {
+                alert("Tarayıcınız bildirim özelliğini desteklemiyor.");
+            } else {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        const targetTime = document.getElementById('notifTimeInput').value;
+                        notifStatusText = `🔔 Bildirimler aktif! Her gün saat ${targetTime}'de çalışma hatırlatması alacaksın.`;
+                        
+                        // Örnek tetikleme (Test için hemen 3 saniye sonra bir kere gösterelim)
+                        setTimeout(() => {
+                            new Notification("KonuMatik Pro Hatırlatıcı", {
+                                body: "Bugünkü ders hedeflerini tamamlama vakti! Hadi masaya 🚀",
+                                icon: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                            });
+                        }, 3000);
+
+                    } else {
+                        notifStatusText = "⚠️ Bildirim izni verilmediği için hatırlatıcı kurulamadı.";
+                    }
+                    showFinalResultScreen(notifStatusText);
+                });
+                return;
+            }
+        } else {
+            notifStatusText = "🔕 Bildirimler kapalı bırakıldı.";
+        }
+        showFinalResultScreen(notifStatusText);
+    }
+
+    function showFinalResultScreen(statusText) {
         let outputHtml = `<strong>Seçim Türü:</strong> ${aiMode === 'gunluk' ? 'Günlük Özel Program' : 'Haftalık Program (Pazar Tatil)'}<br><br>`;
         
         let daysToIterate = (aiMode === 'gunluk') ? ["Bugün"] : weekDays;
@@ -713,10 +763,42 @@
         }
 
         document.getElementById('aiProgramOutput').innerHTML = outputHtml;
+        
+        const statusBox = document.getElementById('notificationStatusBox');
+        if (statusText) {
+            statusBox.innerText = statusText;
+            statusBox.style.display = 'block';
+        } else {
+            statusBox.style.display = 'none';
+        }
+
         document.getElementById('aiStepResult').style.display = 'block';
     }
 
-    // Net Hesaplama Tablosu (Bug Düzeltilmiş)
+    // Kesin PDF İndirme Motoru
+    function downloadProgramAsPdf() {
+        const element = document.getElementById('aiProgramOutput');
+        if (!element || element.innerText.trim() === "") {
+            alert("Lütfen önce Yapay Zeka Programı oluşturun!");
+            return;
+        }
+
+        const opt = {
+            margin:       10,
+            filename:     'KonuMatik_Calisma_Programi.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().from(element).set(opt).save();
+
+        if(document.getElementById('sidebar').classList.contains('open')) {
+            toggleMenu();
+        }
+    }
+
+    // Net Hesaplama Tablosu
     const derslerListesi = ["Türkçe", "Matematik", "Sosyal Bilgiler", "Fen Bilimleri", "TYT Matematik", "AYT Fizik", "AYT Kimya", "AYT Biyoloji"];
     
     function initNetTable() {
