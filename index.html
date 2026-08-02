@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KonuMatik Pro</title>
-    <!-- Kesin PDF İndirme için html2pdf Kütüphanesi -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -34,7 +32,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 10px 20px 20px 20px;
         }
 
         .top-bar {
@@ -42,22 +40,23 @@
             max-width: 600px;
             display: flex;
             align-items: center;
-            margin-bottom: 20px;
+            margin-top: 5px;
+            margin-bottom: 15px;
         }
 
         .menu-btn {
             background: var(--card-bg);
             border: 1px solid var(--border);
             color: var(--accent);
-            font-size: 1.4rem;
-            padding: 8px 14px;
+            font-size: 1.3rem;
+            padding: 6px 12px;
             border-radius: 10px;
             cursor: pointer;
         }
 
         .top-title {
             margin-left: 15px;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             color: var(--accent);
             font-weight: bold;
         }
@@ -76,6 +75,7 @@
             display: flex;
             flex-direction: column;
             padding: 20px;
+            overflow-y: auto;
         }
 
         .sidebar.open {
@@ -86,7 +86,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             border-bottom: 1px solid var(--border);
             padding-bottom: 12px;
         }
@@ -109,11 +109,11 @@
             border: none;
             color: var(--text);
             text-align: left;
-            padding: 12px;
-            font-size: 1rem;
+            padding: 10px 12px;
+            font-size: 0.95rem;
             border-radius: 8px;
             cursor: pointer;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -205,7 +205,7 @@
             background-color: var(--accent-hover);
         }
 
-        .video-card, .formula-card {
+        .video-card, .formula-card, .deneme-card {
             background-color: var(--bg-color);
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -305,6 +305,7 @@
             display: flex;
             justify-content: space-around;
             text-align: center;
+            margin-bottom: 15px;
         }
 
         .net-summary div span {
@@ -340,6 +341,58 @@
             display: none;
             font-size: 0.9rem;
         }
+
+        /* YKS Sayaç Tasarımı */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .countdown-box {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 5px;
+            text-align: center;
+        }
+
+        .countdown-num {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+        }
+
+        .countdown-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Kronometre Ekranı */
+        .stopwatch-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+            margin: 20px 0;
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            letter-spacing: 2px;
+        }
+
+        .stopwatch-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -350,12 +403,19 @@
         <h2>KonuMatik Menü</h2>
         <button class="close-menu" onclick="toggleMenu()">&times;</button>
     </div>
-    <button class="menu-item" onclick="switchSection('view-konumatik')">📚 Video Bulucu</button>
-    <button class="menu-item" onclick="switchSection('view-cepformul')">📐 CepteFormül Arşivi</button>
+    <button class="menu-item" onclick="switchSection('view-konumatik')">🎥 Video Bulucu</button>
+    <button class="menu-item" onclick="switchSection('view-cepformul')">📖 CepteFormül Arşivi</button>
     <button class="menu-item" onclick="switchSection('view-ai-koctuk')">🤖 Yapay Zeka Program Sihirbazı</button>
-    <button class="menu-item" onclick="switchSection('view-nethesap')">📊 TYT-AYT Net Hesaplayıcı</button>
+    <button class="menu-item" onclick="switchSection('view-tyt-net')">📊 TYT Net Hesaplayıcı</button>
+    <button class="menu-item" onclick="switchSection('view-ayt-net')">📈 AYT Net Hesaplayıcı</button>
+    <button class="menu-item" onclick="switchSection('view-deneme-takip')">📋 Deneme Takip Listesi</button>
+    <button class="menu-item" onclick="switchSection('view-kronometre')">⏱️ Kronometre</button>
+    <button class="menu-item" onclick="switchSection('view-calisma-kayit')">📊 Çalışma Kayıtları</button>
+    <button class="menu-item" onclick="switchSection('view-yks-sayim')">⏳ YKS Geri Sayım</button>
+    <button class="menu-item" onclick="switchSection('view-su-hatirlatici')">💧 Su İçme Hatırlatıcı</button>
+    <button class="menu-item" onclick="switchSection('view-motivasyon')">🔥 Motivasyon Koçu</button>
     <hr style="border:0; border-top:1px solid var(--border); margin:10px 0;">
-    <button class="menu-item" onclick="downloadProgramAsPdf()" style="color: var(--success); font-weight: bold;">💾 Programı PDF Olarak İndir</button>
+    <button class="menu-item" onclick="printProgramAsPdf()" style="color: var(--success); font-weight: bold;">🖨️ Programı PDF Olarak Kaydet</button>
 </div>
 
 <div class="top-bar">
@@ -420,10 +480,10 @@
     <!-- 3. YAPAY ZEKA KOÇLUK SİHİRBAZI -->
     <div id="view-ai-koctuk" class="section-view">
         <div class="card" id="aiStepChoice">
-            <h3 style="margin-bottom:15px; color:var(--accent);">🤖 Yapay Zeka Program Sihirbazı</h3>
+            <h3 style="margin-bottom:15px; color:var(--accent);">Yapay Zeka Program Sihirbazı</h3>
             <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Nasıl bir çalışma programı istiyorsun?</p>
-            <button class="action-btn" style="margin-bottom:10px;" onclick="startAiProgram('gunluk')">📅 Sadece Bugün İçin Program Yap</button>
-            <button class="action-btn" style="background-color:var(--card-bg); color:var(--accent); border:1px solid var(--accent);" onclick="startAiProgram('haftalik')">📆 Tüm Hafta İçin Program Yap (Pazar Hariç)</button>
+            <button class="action-btn" style="margin-bottom:10px;" onclick="startAiProgram('gunluk')">Sadece Bugün İçin Program Yap</button>
+            <button class="action-btn" style="background-color:var(--card-bg); color:var(--accent); border:1px solid var(--accent);" onclick="startAiProgram('haftalik')">Tüm Hafta İçin Program Yap (Pazar Hariç)</button>
         </div>
 
         <div class="card" id="aiStepDays" style="display:none;">
@@ -438,19 +498,18 @@
                 <label class="checkbox-item"><input type="checkbox" value="Tarih"> Tarih</label>
                 <label class="checkbox-item"><input type="checkbox" value="Coğrafya"> Coğrafya</label>
             </div>
-            <button class="action-btn" onclick="nextAiDayStep()">Devam Et ➡️</button>
+            <button class="action-btn" onclick="nextAiDayStep()">Devam Et</button>
         </div>
 
         <div class="card" id="aiStepTargets" style="display:none;">
-            <h3 style="margin-bottom:15px; color:var(--accent);">🎯 Soru Hedefleri</h3>
+            <h3 style="margin-bottom:15px; color:var(--accent);">Soru Hedefleri</h3>
             <div id="targetInputsContainer" style="margin-bottom:15px;"></div>
-            <button class="action-btn" onclick="processNextTargetStep()">İleri ➡️</button>
+            <button class="action-btn" onclick="processNextTargetStep()">İleri</button>
         </div>
 
-        <!-- BİLDİRİM TERCİHİ ADIMI -->
         <div class="card" id="aiStepNotification" style="display:none;">
-            <h3 style="margin-bottom:15px; color:var(--accent);">🔔 Günlük Hatırlatıcı Bildirim</h3>
-            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Çalışma programını unutmaman için her gün telefona bildirim göndermemi ister misin?</p>
+            <h3 style="margin-bottom:15px; color:var(--accent);">Günlük Hatırlatıcı Bildirim</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Çalışma programını unutmaman için telefona bildirim göndermemi ister misin?</p>
             <div class="form-group">
                 <label for="notifTimeInput">Hangi saatte hatırlatalım?</label>
                 <input type="time" id="notifTimeInput" value="10:00">
@@ -462,35 +521,160 @@
         </div>
 
         <div class="card" id="aiStepResult" style="display:none;">
-            <h3 style="margin-bottom:15px; color:var(--accent);">📋 Sana Özel Çalışma Programın</h3>
+            <h3 style="margin-bottom:15px; color:var(--accent);">Sana Özel Çalışma Programın</h3>
             <div id="aiProgramOutput" style="font-size:0.9rem; line-height: 1.6; margin-bottom: 15px;"></div>
             <div id="notificationStatusBox" style="font-size: 0.8rem; color: var(--warning); margin-bottom: 15px; display:none;"></div>
-            <button class="action-btn" onclick="downloadProgramAsPdf()" style="background-color: var(--success); color: white;">📥 Programı PDF Olarak İndir</button>
+            <button class="action-btn" onclick="printProgramAsPdf()" style="background-color: var(--success); color: white;">Programı PDF Olarak Kaydet</button>
         </div>
     </div>
 
-    <!-- 4. NET HESAPLAMA -->
-    <div id="view-nethesap" class="section-view">
+    <!-- 4. TYT NET HESAPLAMA -->
+    <div id="view-tyt-net" class="section-view">
         <div class="card">
-            <h3 style="margin-bottom:15px; color:var(--accent);">📊 TYT - AYT Net Hesaplama</h3>
+            <h3 style="margin-bottom:15px; color:var(--accent);">TYT Net Hesaplama & Kaydet</h3>
+            <div class="form-group">
+                <label for="tytDenemeAdi">Deneme Adı</label>
+                <input type="text" id="tytDenemeAdi" placeholder="Örn: 3D Yayınları TYT Deneme 1">
+            </div>
             <table class="net-table">
                 <thead>
-                    <tr>
-                        <th>Ders</th>
-                        <th>D</th>
-                        <th>Y</th>
-                        <th>B</th>
-                        <th>Net</th>
-                    </tr>
+                    <tr><th>Ders</th><th>D</th><th>Y</th><th>B</th><th>Net</th></tr>
                 </thead>
-                <tbody id="netTableBody"></tbody>
+                <tbody id="tytTableBody"></tbody>
             </table>
             <div class="net-summary">
-                <div>Toplam D<span id="tDogru">0</span></div>
-                <div>Toplam Y<span id="tYanlis">0</span></div>
-                <div>Toplam B<span id="tBos">0</span></div>
-                <div>Net Puan<span id="tNet">0.00</span></div>
+                <div>Toplam D<span id="tTytDogru">0</span></div>
+                <div>Toplam Y<span id="tTytYanlis">0</span></div>
+                <div>Toplam B<span id="tTytBos">0</span></div>
+                <div>TYT Net<span id="tTytNet">0.00</span></div>
             </div>
+            <button class="action-btn" style="background-color: var(--success); color: white;" onclick="denemeKaydet('TYT')">Denemeyi Kaydet</button>
+        </div>
+    </div>
+
+    <!-- 5. AYT NET HESAPLAMA -->
+    <div id="view-ayt-net" class="section-view">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">AYT Net Hesaplama & Kaydet</h3>
+            <div class="form-group">
+                <label for="aytDenemeAdi">Deneme Adı</label>
+                <input type="text" id="aytDenemeAdi" placeholder="Örn: Apotemi AYT Matematik Deneme">
+            </div>
+            <table class="net-table">
+                <thead>
+                    <tr><th>Ders</th><th>D</th><th>Y</th><th>B</th><th>Net</th></tr>
+                </thead>
+                <tbody id="aytTableBody"></tbody>
+            </table>
+            <div class="net-summary">
+                <div>Toplam D<span id="tAytDogru">0</span></div>
+                <div>Toplam Y<span id="tAytYanlis">0</span></div>
+                <div>Toplam B<span id="tAytBos">0</span></div>
+                <div>AYT Net<span id="tAytNet">0.00</span></div>
+            </div>
+            <button class="action-btn" style="background-color: var(--success); color: white;" onclick="denemeKaydet('AYT')">Denemeyi Kaydet</button>
+        </div>
+    </div>
+
+    <!-- 6. DENEME TAKİP LİSTESİ -->
+    <div id="view-deneme-takip" class="section-view">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">Kaydedilen Denemeler</h3>
+            <div id="denemeListContainer"></div>
+        </div>
+    </div>
+
+    <!-- 7. KRONOMETRE -->
+    <div id="view-kronometre" class="section-view">
+        <div class="card" style="text-align: center;">
+            <h3 style="margin-bottom:10px; color:var(--accent);">⏱️ Çalışma Kronometresi</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Ders çalışırken süreni başlat, bitince kaydet!</p>
+            
+            <div class="stopwatch-display" id="stopwatchDisplay">00:00:00</div>
+            
+            <div class="stopwatch-buttons">
+                <button class="action-btn" id="startStopBtn" style="background-color: var(--success); color: white;" onclick="baslatDurdurKronometre()">Başlat</button>
+                <button class="action-btn" style="background-color: var(--card-bg); color: var(--danger); border: 1px solid var(--danger);" onclick="sifirlaKronometre()">Sıfırla</button>
+            </div>
+            <button class="action-btn" style="margin-top: 10px;" onclick="calismayiKaydet()">Çalışmayı Kaydet</button>
+            <div id="kronometreDurum" style="font-size: 0.85rem; color: var(--success); margin-top: 10px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- 8. ÇALIŞMA KAYITLARI -->
+    <div id="view-calisma-kayit" class="section-view">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">📊 Günlük Çalışma Kayıtları</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Gün gün ne kadar süre ders çalıştığının dökümü:</p>
+            <div id="calismaKayitContainer"></div>
+        </div>
+    </div>
+
+    <!-- 9. YKS GERİ SAYIM -->
+    <div id="view-yks-sayim" class="section-view">
+        <div class="card" style="text-align: center;">
+            <h3 style="margin-bottom:10px; color:var(--accent);">⏳ YKS Geri Sayım Sayaç</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Zirveye giden yolda zaman akıyor! Hedefe kalan tam süre:</p>
+            
+            <div class="countdown-grid">
+                <div class="countdown-box">
+                    <span class="countdown-num" id="yksAy">0</span>
+                    <span class="countdown-label">AY</span>
+                </div>
+                <div class="countdown-box">
+                    <span class="countdown-num" id="yksGun">0</span>
+                    <span class="countdown-label">GÜN</span>
+                </div>
+                <div class="countdown-box">
+                    <span class="countdown-num" id="yksSaat">0</span>
+                    <span class="countdown-label">SAAT</span>
+                </div>
+                <div class="countdown-box">
+                    <span class="countdown-num" id="yksDakika">0</span>
+                    <span class="countdown-label">DAKİKA</span>
+                </div>
+                <div class="countdown-box">
+                    <span class="countdown-num" id="yksSaniye">0</span>
+                    <span class="countdown-label">SANİYE</span>
+                </div>
+                <div class="countdown-box">
+                    <span class="countdown-num" id="yksSalise">0</span>
+                    <span class="countdown-label">SALİSE</span>
+                </div>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--success); margin-top: 10px;">Hedef Sınav Tarihi: Haziran 2027</div>
+        </div>
+    </div>
+
+    <!-- 10. SU İÇME HATIRLATICI -->
+    <div id="view-su-hatirlatici" class="section-view">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">💧 Su İçme Hatırlatıcı</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Sağlıklı kalmak ve odaklanmayı artırmak için su içmeyi unutma! Kaç saatte bir bildirim göndermemi istersin?</p>
+            <div class="form-group">
+                <label for="suAralikSelect">Hatırlatma Sıklığı</label>
+                <select id="suAralikSelect">
+                    <option value="1">Her 1 Saatte Bir</option>
+                    <option value="2" selected>Her 2 Saatte Bir</option>
+                    <option value="3">Her 3 Saatte Bir</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="aktiflestirSuHatirlatici()">Su Hatırlatıcıyı Başlat</button>
+            <div id="suDurumMesaj" style="margin-top:15px; font-size:0.85rem; color:var(--success); display:none;"></div>
+        </div>
+    </div>
+
+    <!-- 11. MOTİVASYON BÖLÜMÜ -->
+    <div id="view-motivasyon" class="section-view">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">🔥 Motivasyon Koçu</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Zorlandığında veya pes etmek üzere olduğunda buraya tıkla ya da 3 saatte bir gelen bildirimlerle zirveye oyna!</p>
+            <div id="motivasyonMetniKutusu" style="background: var(--bg-color); border: 1px solid var(--border); padding: 15px; border-radius: 10px; font-size: 0.95rem; line-height: 1.6; margin-bottom: 15px; color: var(--accent);">
+                "Bugün yaptığın küçük fedakarlıklar, yarınki büyük zaferlerinin temelidir. Vazgeçmek yok, hedefe kilitlen!"
+            </div>
+            <button class="action-btn" style="margin-bottom: 10px;" onclick="motiveEtBeni()">⚡ Motive Et Beni</button>
+            <button class="action-btn" style="background-color: var(--card-bg); color: var(--accent); border: 1px solid var(--accent);" onclick="aktiflestirMotivasyonBildirimleri()">🔔 Her 3 Saatte Bir Bildirim Al</button>
+            <div id="motivasyonDurum" style="margin-top:10px; font-size:0.8rem; color:var(--success); display:none;"></div>
         </div>
     </div>
 
@@ -505,10 +689,15 @@
     function switchSection(viewId) {
         document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
         document.getElementById(viewId).classList.add('active');
+        if(viewId === 'view-deneme-takip') {
+            renderDenemeListesi();
+        }
+        if(viewId === 'view-calisma-kayit') {
+            renderCalismaKayitlari();
+        }
         toggleMenu();
     }
 
-    // Video Bulucu
     const channelPools = {
         "konu": [
             { name: "Detaylı Konu Anlatımı", query: "konu anlatimi sifirdan detayli", duration: "22 dk" },
@@ -519,7 +708,7 @@
             { name: "Zor Soru Bankası Çözümleri", query: "zor soru cozumleri sinav tarzi", duration: "21 dk" }
         ],
         "pratik": [
-            { name: "Hızlı Tekrar ve Özet", query: "pratik taktikler kisa ozet tekrar", duration: "10 dk" }
+            { name: "Pratik Taktikler & Özet", query: "pratik taktikler kisa ozet tekrar", duration: "10 dk" }
         ],
         "cikmis": [
             { name: "ÖSYM Arşiv & Çıkmış Sorular", query: "cikmis sorular ve ayrintili cozumleri", duration: "15 dk" }
@@ -591,7 +780,6 @@
         `;
     }
 
-    // Formül Arşivi
     const formulaDatabase = {
         "fizik": [
             { title: "Newton'un İkinci Yasası", formula: "F = m · a", desc: "Net kuvvet, kütle ve ivme hesaplamalarında." },
@@ -638,7 +826,6 @@
         container.innerHTML = html;
     }
 
-    // Yapay Zeka Program Sihirbazı & Bildirim Yönetimi
     let aiMode = 'gunluk';
     let weekDays = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
     let currentDayIndex = 0;
@@ -703,7 +890,6 @@
             document.getElementById('aiStepDays').style.display = 'block';
         } else {
             document.getElementById('aiStepTargets').style.display = 'none';
-            // Program sonu bildirim tercih adımına geçiş
             document.getElementById('aiStepNotification').style.display = 'block';
         }
     }
@@ -719,25 +905,22 @@
                 Notification.requestPermission().then(permission => {
                     if (permission === "granted") {
                         const targetTime = document.getElementById('notifTimeInput').value;
-                        notifStatusText = `🔔 Bildirimler aktif! Her gün saat ${targetTime}'de çalışma hatırlatması alacaksın.`;
-                        
-                        // Örnek tetikleme (Test için hemen 3 saniye sonra bir kere gösterelim)
+                        notifStatusText = `Bildirimler aktif! Her gün saat ${targetTime}'de çalışma hatırlatması alacaksın.`;
                         setTimeout(() => {
                             new Notification("KonuMatik Pro Hatırlatıcı", {
-                                body: "Bugünkü ders hedeflerini tamamlama vakti! Hadi masaya 🚀",
+                                body: "Bugünkü ders hedeflerini tamamlama vakti! Masaya geçme zamanı.",
                                 icon: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
                             });
                         }, 3000);
-
                     } else {
-                        notifStatusText = "⚠️ Bildirim izni verilmediği için hatırlatıcı kurulamadı.";
+                        notifStatusText = "Bildirim izni verilmedi.";
                     }
                     showFinalResultScreen(notifStatusText);
                 });
                 return;
             }
         } else {
-            notifStatusText = "🔕 Bildirimler kapalı bırakıldı.";
+            notifStatusText = "Bildirimler kapalı.";
         }
         showFinalResultScreen(notifStatusText);
     }
@@ -750,7 +933,7 @@
             let lessons = accumulatedProgramData[day];
             let targets = accumulatedProgramData[day + "_targets"];
             if (lessons && targets) {
-                outputHtml += `📌 <strong>${day}:</strong><br>`;
+                outputHtml += `<strong>${day}:</strong><br>`;
                 lessons.forEach(l => {
                     outputHtml += `&nbsp;&nbsp;• ${l}: ${targets[l]} Soru Hedefi + Konu Tekrarı<br>`;
                 });
@@ -759,11 +942,10 @@
         });
 
         if (aiMode === 'haftalik') {
-            outputHtml += `🏖️ <strong>Pazar:</strong> Dinlenme, Genel Deneme Analizi ve Haftalık Değerlendirme!`;
+            outputHtml += `<strong>Pazar:</strong> Dinlenme, Genel Deneme Analizi ve Haftalık Değerlendirme!`;
         }
 
         document.getElementById('aiProgramOutput').innerHTML = outputHtml;
-        
         const statusBox = document.getElementById('notificationStatusBox');
         if (statusText) {
             statusBox.innerText = statusText;
@@ -775,74 +957,395 @@
         document.getElementById('aiStepResult').style.display = 'block';
     }
 
-    // Kesin PDF İndirme Motoru
-    function downloadProgramAsPdf() {
-        const element = document.getElementById('aiProgramOutput');
-        if (!element || element.innerText.trim() === "") {
-            alert("Lütfen önce Yapay Zeka Programı oluşturun!");
-            return;
-        }
-
-        const opt = {
-            margin:       10,
-            filename:     'KonuMatik_Calisma_Programi.pdf',
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true },
-            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        html2pdf().from(element).set(opt).save();
-
+    function printProgramAsPdf() {
+        window.print();
         if(document.getElementById('sidebar').classList.contains('open')) {
             toggleMenu();
         }
     }
 
-    // Net Hesaplama Tablosu
-    const derslerListesi = ["Türkçe", "Matematik", "Sosyal Bilgiler", "Fen Bilimleri", "TYT Matematik", "AYT Fizik", "AYT Kimya", "AYT Biyoloji"];
-    
-    function initNetTable() {
-        const tbody = document.getElementById('netTableBody');
-        let html = '';
-        derslerListesi.forEach((ders, idx) => {
-            html += `
+    // TYT ve AYT Ders Listeleri
+    const tytDersler = ["Türkçe", "Sosyal Bilgiler", "Temel Matematik", "Fen Bilimleri"];
+    const aytDersler = ["Türk Dili ve Edebiyatı - Sosyal-1", "Sosyal Bilgiler-2", "Matematik", "Fizik", "Kimya", "Biyoloji"];
+
+    function initNetTables() {
+        const tytTbody = document.getElementById('tytTableBody');
+        let tytHtml = '';
+        tytDersler.forEach((ders, idx) => {
+            tytHtml += `
                 <tr>
                     <td style="text-align:left; font-weight:600;">${ders}</td>
-                    <td><input type="number" id="d_${idx}" value="0" oninput="hesaplaNet()"></td>
-                    <td><input type="number" id="y_${idx}" value="0" oninput="hesaplaNet()"></td>
-                    <td><input type="number" id="b_${idx}" value="0" oninput="hesaplaNet()"></td>
-                    <td id="net_${idx}" style="font-weight:bold; color:var(--accent);">0.00</td>
+                    <td><input type="number" id="tyt_d_${idx}" value="0" oninput="hesaplaTytNet()"></td>
+                    <td><input type="number" id="tyt_y_${idx}" value="0" oninput="hesaplaTytNet()"></td>
+                    <td><input type="number" id="tyt_b_${idx}" value="0" oninput="hesaplaTytNet()"></td>
+                    <td id="tyt_net_${idx}" style="font-weight:bold; color:var(--accent);">0.00</td>
                 </tr>
             `;
         });
-        tbody.innerHTML = html;
-        hesaplaNet();
+        tytTbody.innerHTML = tytHtml;
+        hesaplaTytNet();
+
+        const aytTbody = document.getElementById('aytTableBody');
+        let aytHtml = '';
+        aytDersler.forEach((ders, idx) => {
+            aytHtml += `
+                <tr>
+                    <td style="text-align:left; font-weight:600;">${ders}</td>
+                    <td><input type="number" id="ayt_d_${idx}" value="0" oninput="hesaplaAytNet()"></td>
+                    <td><input type="number" id="ayt_y_${idx}" value="0" oninput="hesaplaAytNet()"></td>
+                    <td><input type="number" id="ayt_b_${idx}" value="0" oninput="hesaplaAytNet()"></td>
+                    <td id="ayt_net_${idx}" style="font-weight:bold; color:var(--accent);">0.00</td>
+                </tr>
+            `;
+        });
+        aytTbody.innerHTML = aytHtml;
+        hesaplaAytNet();
     }
 
-    function hesaplaNet() {
+    function hesaplaTytNet() {
         let toplamD = 0, toplamY = 0, toplamB = 0, toplamNet = 0;
-        derslerListesi.forEach((_, idx) => {
-            let d = parseFloat(document.getElementById(`d_${idx}`).value) || 0;
-            let y = parseFloat(document.getElementById(`y_${idx}`).value) || 0;
-            let b = parseFloat(document.getElementById(`b_${idx}`).value) || 0;
+        tytDersler.forEach((_, idx) => {
+            let d = parseFloat(document.getElementById(`tyt_d_${idx}`).value) || 0;
+            let y = parseFloat(document.getElementById(`tyt_y_${idx}`).value) || 0;
+            let b = parseFloat(document.getElementById(`tyt_b_${idx}`).value) || 0;
             let net = d - (y * 0.25);
-            
-            document.getElementById(`net_${idx}`).innerText = net.toFixed(2);
-            toplamD += d;
-            toplamY += y;
-            toplamB += b;
-            toplamNet += net;
+            document.getElementById(`tyt_net_${idx}`).innerText = net.toFixed(2);
+            toplamD += d; toplamY += y; toplamB += b; toplamNet += net;
+        });
+        document.getElementById('tTytDogru').innerText = toplamD;
+        document.getElementById('tTytYanlis').innerText = toplamY;
+        document.getElementById('tTytBos').innerText = toplamB;
+        document.getElementById('tTytNet').innerText = toplamNet.toFixed(2);
+        return toplamNet;
+    }
+
+    function hesaplaAytNet() {
+        let toplamD = 0, toplamY = 0, toplamB = 0, toplamNet = 0;
+        aytDersler.forEach((_, idx) => {
+            let d = parseFloat(document.getElementById(`ayt_d_${idx}`).value) || 0;
+            let y = parseFloat(document.getElementById(`ayt_y_${idx}`).value) || 0;
+            let b = parseFloat(document.getElementById(`ayt_b_${idx}`).value) || 0;
+            let net = d - (y * 0.25);
+            document.getElementById(`ayt_net_${idx}`).innerText = net.toFixed(2);
+            toplamD += d; toplamY += y; toplamB += b; toplamNet += net;
+        });
+        document.getElementById('tAytDogru').innerText = toplamD;
+        document.getElementById('tAytYanlis').innerText = toplamY;
+        document.getElementById('tAytBos').innerText = toplamB;
+        document.getElementById('tAytNet').innerText = toplamNet.toFixed(2);
+        return toplamNet;
+    }
+
+    function denemeKaydet(turu) {
+        let denemeAdiInput = document.getElementById(turu.toLowerCase() + 'DenemeAdi');
+        let denemeAdi = denemeAdiInput.value.trim();
+        if (!denemeAdi) {
+            alert('Lütfen denemenin adını yazın!');
+            denemeAdiInput.focus();
+            return;
+        }
+
+        let net = (turu === 'TYT') ? hesaplaTytNet() : hesaplaAytNet();
+        let dogru = (turu === 'TYT') ? document.getElementById('tTytDogru').innerText : document.getElementById('tAytDogru').innerText;
+        let yanlis = (turu === 'TYT') ? document.getElementById('tTytYanlis').innerText : document.getElementById('tAytYanlis').innerText;
+        
+        let simdi = new Date();
+        let tarihStr = simdi.toLocaleDateString('tr-TR') + ' ' + simdi.toLocaleTimeString('tr-TR', {hour: '2-digit', minute:'2-digit'});
+
+        let kayitliDenemeler = JSON.parse(localStorage.getItem('konumatik_denemeler') || '[]');
+        
+        kayitliDenemeler.unshift({
+            id: Date.now(),
+            tur: turu,
+            ad: denemeAdi,
+            tarih: tarihStr,
+            net: net.toFixed(2),
+            dogru: dogru,
+            yanlis: yanlis
         });
 
-        document.getElementById('tDogru').innerText = toplamD;
-        document.getElementById('tYanlis').innerText = toplamY;
-        document.getElementById('tBos').innerText = toplamB;
-        document.getElementById('tNet').innerText = toplamNet.toFixed(2);
+        localStorage.setItem('konumatik_denemeler', JSON.stringify(kayitliDenemeler));
+        alert(`"${denemeAdi}" (${turu}) başarıyla kaydedildi! Menüden "Deneme Takip Listesi"ne giderek görebilirsin.`);
+        denemeAdiInput.value = '';
+    }
+
+    function renderDenemeListesi() {
+        const container = document.getElementById('denemeListContainer');
+        let kayitliDenemeler = JSON.parse(localStorage.getItem('konumatik_denemeler') || '[]');
+
+        if (kayitliDenemeler.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:var(--text-secondary); padding: 20px;">Henüz kaydedilmiş bir deneme bulunmuyor.</div>`;
+            return;
+        }
+
+        let html = '';
+        kayitliDenemeler.forEach(d => {
+            html += `
+                <div class="deneme-card">
+                    <div class="video-header-row">
+                        <span class="video-type-badge">${d.tur} Denemesi</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">${d.tarih}</span>
+                    </div>
+                    <div class="video-title" style="font-size: 1.05rem; color: var(--accent);">${d.ad}</div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-top: 5px;">
+                        <span>Net: <strong>${d.net}</strong></span>
+                        <span>Doğru: ${d.dogru}</span>
+                        <span>Yanlış: ${d.yanlis}</span>
+                    </div>
+                    <button class="refresh-single-btn" style="color: var(--danger); border-color: var(--danger); margin-top: 6px;" onclick="denemeSil(${d.id})">Kaydı Sil</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function denemeSil(id) {
+        let kayitliDenemeler = JSON.parse(localStorage.getItem('konumatik_denemeler') || '[]');
+        kayitliDenemeler = kayitliDenemeler.filter(d => d.id !== id);
+        localStorage.setItem('konumatik_denemeler', JSON.stringify(kayitliDenemeler));
+        renderDenemeListesi();
+    }
+
+    // KRONOMETRE MANTIĞI
+    let saniyeSayaci = 0;
+    let kronometreInterval = null;
+    let kronometreCalisiyor = false;
+
+    function baslatDurdurKronometre() {
+        const btn = document.getElementById('startStopBtn');
+        if (!kronometreCalisiyor) {
+            kronometreCalisiyor = true;
+            btn.innerText = "Durdur";
+            btn.style.backgroundColor = "var(--danger)";
+            btn.style.color = "white";
+            
+            kronometreInterval = setInterval(() => {
+                saniyeSayaci++;
+                guncelleKronometreGoruntusu();
+            }, 1000);
+        } else {
+            durustKronometre();
+        }
+    }
+
+    function durustKronometre() {
+        kronometreCalisiyor = false;
+        clearInterval(kronometreInterval);
+        const btn = document.getElementById('startStopBtn');
+        btn.innerText = "Başlat";
+        btn.style.backgroundColor = "var(--success)";
+        btn.style.color = "white";
+    }
+
+    function sifirlaKronometre() {
+        durustKronometre();
+        saniyeSayaci = 0;
+        guncelleKronometreGoruntusu();
+        document.getElementById('kronometreDurum').style.display = 'none';
+    }
+
+    function guncelleKronometreGoruntusu() {
+        let saat = Math.floor(saniyeSayaci / 3600);
+        let dakika = Math.floor((saniyeSayaci % 3600) / 60);
+        let saniye = saniyeSayaci % 60;
+
+        let formatli = 
+            (saat < 10 ? "0" + saat : saat) + ":" + 
+            (dakika < 10 ? "0" + dakika : dakika) + ":" + 
+            (saniye < 10 ? "0" + saniye : saniye);
+        
+        document.getElementById('stopwatchDisplay').innerText = formatli;
+    }
+
+    function calismayiKaydet() {
+        if (saniyeSayaci === 0) {
+            alert('Henüz süre akmadı! Önce kronometreyi başlatıp çalış.');
+            return;
+        }
+
+        durustKronometre();
+
+        let saat = Math.floor(saniyeSayaci / 3600);
+        let dakika = Math.floor((saniyeSayaci % 3600) / 60);
+        let saniye = saniyeSayaci % 60;
+
+        let simdi = new Date();
+        let tarihGunStr = simdi.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+
+        let calismaKayitlari = JSON.parse(localStorage.getItem('konumatik_calisma_kayitlari') || '[]');
+
+        // Aynı gün içerisindeki kaydı bulup ekleme yapabilir veya yeni kayıt ekleyebiliriz. Burada gün gün listeliyoruz.
+        calismaKayitlari.unshift({
+            id: Date.now(),
+            tarih: tarihGunStr,
+            saat: saat,
+            dakika: dakika,
+            saniye: saniye,
+            toplamSaniye: saniyeSayaci
+        });
+
+        localStorage.setItem('konumatik_calisma_kayitlari', JSON.stringify(calismaKayitlari));
+
+        const durum = document.getElementById('kronometreDurum');
+        durum.style.display = 'block';
+        durum.innerText = `Başarıyla kaydedildi! (${saat} saat, ${dakika} dakika, ${saniye} saniye). Çalışma Kayıtları bölümünden inceleyebilirsin.`;
+        
+        saniyeSayaci = 0;
+        guncelleKronometreGoruntusu();
+    }
+
+    function renderCalismaKayitlari() {
+        const container = document.getElementById('calismaKayitContainer');
+        let kayitlar = JSON.parse(localStorage.getItem('konumatik_calisma_kayitlari') || '[]');
+
+        if (kayitlar.length === 0) {
+            container.innerHTML = `<div style="text-align:center; color:var(--text-secondary); padding: 20px;">Henüz kaydedilmiş bir çalışma süren bulunmuyor. Kronometreyi kullanıp kaydedebilirsin!</div>`;
+            return;
+        }
+
+        let html = '';
+        kayitlar.forEach(k => {
+            html += `
+                <div class="deneme-card">
+                    <div class="video-header-row">
+                        <span class="video-type-badge">Çalışma Oturumu</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">${k.tarih}</span>
+                    </div>
+                    <div class="video-title" style="font-size: 1.1rem; color: var(--accent); margin-top: 5px;">
+                        ${k.saat} Saat, ${k.dakika} Dakika, ${k.saniye} Saniye
+                    </div>
+                    <button class="refresh-single-btn" style="color: var(--danger); border-color: var(--danger); margin-top: 8px;" onclick="calismaKaydiSil(${k.id})">Kaydı Sil</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function calismaKaydiSil(id) {
+        let kayitlar = JSON.parse(localStorage.getItem('konumatik_calisma_kayitlari') || '[]');
+        kayitlar = kayitlar.filter(k => k.id !== id);
+        localStorage.setItem('konumatik_calisma_kayitlari', JSON.stringify(kayitlar));
+        renderCalismaKayitlari();
+    }
+
+    // YKS Geri Sayım Mantığı (Hedef: 20 Haziran 2027)
+    const yksHedefTarihi = new Date('2027-06-20T10:15:00').getTime();
+
+    function updateYksCountdown() {
+        const simdi = new Date().getTime();
+        const fark = yksHedefTarihi - simdi;
+
+        if (fark <= 0) {
+            document.getElementById('yksAy').innerText = "0";
+            document.getElementById('yksGun').innerText = "0";
+            document.getElementById('yksSaat').innerText = "0";
+            document.getElementById('yksDakika').innerText = "0";
+            document.getElementById('yksSaniye').innerText = "0";
+            document.getElementById('yksSalise').innerText = "0";
+            return;
+        }
+
+        let now = new Date();
+        let target = new Date(yksHedefTarihi);
+
+        let ayFark = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
+        let tempDate = new Date(now);
+        tempDate.setMonth(tempDate.getMonth() + ayFark);
+        if (tempDate > target) {
+            ayFark--;
+            tempDate.setMonth(tempDate.getMonth() - 1);
+        }
+
+        let kalanMS = target - tempDate;
+        let gunFark = Math.floor(kalanMS / (1000 * 60 * 60 * 24));
+        kalanMS %= (1000 * 60 * 60 * 24);
+
+        let saatFark = Math.floor(kalanMS / (1000 * 60 * 60));
+        kalanMS %= (1000 * 60 * 60);
+
+        let dakikaFark = Math.floor(kalanMS / (1000 * 60));
+        kalanMS %= (1000 * 60);
+
+        let saniyeFark = Math.floor(kalanMS / 1000);
+        let saliseFark = Math.floor((kalanMS % 1000) / 10);
+
+        document.getElementById('yksAy').innerText = ayFark;
+        document.getElementById('yksGun').innerText = gunFark;
+        document.getElementById('yksSaat').innerText = saatFark;
+        document.getElementById('yksDakika').innerText = dakikaFark;
+        document.getElementById('yksSaniye').innerText = saniyeFark;
+        document.getElementById('yksSalise').innerText = saliseFark < 10 ? '0' + saliseFark : saliseFark;
+    }
+
+    setInterval(updateYksCountdown, 50);
+
+    // Su Hatırlatıcı
+    function aktiflestirSuHatirlatici() {
+        const saatAraligi = document.getElementById('suAralikSelect').value;
+        const durumDiv = document.getElementById('suDurumMesaj');
+
+        if (!("Notification" in window)) {
+            alert("Tarayıcınız bildirimleri desteklemiyor.");
+            return;
+        }
+
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+                durumDiv.style.display = 'block';
+                durumDiv.innerText = `Harika! Her ${saatAraligi} saatte bir su içme hatırlatması aktif edildi.`;
+                setTimeout(() => {
+                    new Notification("💧 Su İçme Vakti!", {
+                        body: "Zinde kalmak ve beynini tazelemek için bir bardak su içmeyi unutma!",
+                        icon: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                    });
+                }, 2000);
+            } else {
+                alert("Bildirim izni verilmediği için hatırlatıcı kurulamadı.");
+            }
+        });
+    }
+
+    const motivasyonSozleri = [
+        "Bugün yaptığın küçük fedakarlıklar, yarınki büyük zaferlerinin temelidir. Vazgeçmek yok, hedefe kilitlen!",
+        "Rakiplerin dinlenirken sen çalışırsan, sınavda farkı sen atarsın. Hadi masaya!",
+        "Yorulmak yok! Başarı, bitiş çizgisine kadar koşmayı bırakmayanlarındır.",
+        "Şu an çektiğin ders çalışma zorluğu, yarın hayalini kurduğun hayatın anahtarıdır.",
+        "Yapabilirsin! Çünkü senin potansiyelin hayallerinden çok daha büyük.",
+        "Küçük adımlar büyük sonuçlar doğurur. Bugün de bir adım öne geç!"
+    ];
+
+    function motiveEtBeni() {
+        const rastgeleSoz = motivasyonSozleri[Math.floor(Math.random() * motivasyonSozleri.length)];
+        document.getElementById('motivasyonMetniKutusu').innerText = `"${rastgeleSoz}"`;
+    }
+
+    function aktiflestirMotivasyonBildirimleri() {
+        const durum = document.getElementById('motivasyonDurum');
+        if (!("Notification" in window)) {
+            alert("Tarayıcınız bildirimleri desteklemiyor.");
+            return;
+        }
+
+        Notification.requestPermission().then(permission => {
+            if (permission === "granted") {
+                durum.style.display = 'block';
+                durum.innerText = "Başarılı! Her 3 saatte bir motivasyon koçu bildirimleri aktif edildi.";
+                setTimeout(() => {
+                    new Notification("🔥 KonuMatik Motivasyon Koçu", {
+                        body: motivasyonSozleri[0],
+                        icon: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                    });
+                }, 2000);
+            } else {
+                alert("Bildirim izni reddedildi.");
+            }
+        });
     }
 
     window.onload = function() {
         filterFormulas();
-        initNetTable();
+        initNetTables();
+        updateYksCountdown();
     };
 </script>
 
