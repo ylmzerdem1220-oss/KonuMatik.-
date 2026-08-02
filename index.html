@@ -198,29 +198,29 @@
 <div class="container">
     <header>
         <h1>KonuMatik</h1>
-        <p>Sinifini sec, konuyu yaz, alternatif videoları hemen bul!</p>
+        <p>Sınıfını seç, konuyu yaz, alternatif videoları hemen bul!</p>
     </header>
 
     <div class="card">
         <div class="form-group">
-            <label for="gradeSelect">Sinif / Seviye</label>
+            <label for="gradeSelect">Sınıf / Seviye</label>
             <select id="gradeSelect">
-                <option value="9">9. Sinif</option>
-                <option value="10">10. Sinif</option>
-                <option value="11">11. Sinif</option>
-                <option value="12" selected>12. Sinif / TYT-AYT</option>
+                <option value="9">9. Sınıf</option>
+                <option value="10">10. Sınıf</option>
+                <option value="11" selected>11. Sınıf</option>
+                <option value="12">12. Sınıf / TYT-AYT</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="topicInput">Takildigin Konu veya Soru</label>
-            <input type="text" id="topicInput" placeholder="Orn: Turev, Newton Kanunlari...">
+            <label for="topicInput">Takıldığın Konu veya Soru</label>
+            <input type="text" id="topicInput" placeholder="Örn: Elektrostatik, Kuvvet, Tork...">
         </div>
 
         <button class="action-btn" onclick="searchVideos()">Liste Getir</button>
     </div>
 
-    <div class="loader" id="loader">Videolar taraniyor...</div>
+    <div class="loader" id="loader">Videolar taranıyor...</div>
 
     <div class="card results-section" id="resultsSection">
         <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--accent);">Video Alternatifleri</h3>
@@ -231,38 +231,38 @@
 <script>
     const channelPools = {
         "konu": [
-            { name: "Rehber Matematik / Fizik Net", modifier: "konu anlatimi sifirdan detayli", duration: "22 dk" },
-            { name: "Senol Hoca Anlatimiyla", modifier: "konu ozeti ve mantigi", duration: "19 dk" },
-            { name: "Tunc Kanturk Tarzi", modifier: "formul mantigi ile konu", duration: "25 dk" }
+            { name: "Detaylı Konu Anlatımı", query: "konu anlatimi sifirdan detayli", duration: "22 dk" },
+            { name: "Mantığı ve Özet", query: "konu ozeti ve mantigi", duration: "19 dk" },
+            { name: "Formül ve Temel Anlatım", query: "konu anlatimi dersleri", duration: "25 dk" }
         ],
         "soru": [
-            { name: "OSYM Ne Sorar? Kampi", modifier: "soru cozumu OSYM tarzi", duration: "18 dk" },
-            { name: "Zor Soru Bankasi Cozumleri", modifier: "yeni nesil soru cozumleri", duration: "21 dk" },
-            { name: "Derece Ogrencisi Taktiği", modifier: "pratik soru cozum kampi", duration: "16 dk" }
+            { name: "ÖSYM Tarzı Soru Çözümü", query: "soru cozumu osym tarzi yeni nesil", duration: "18 dk" },
+            { name: "Zor Soru Bankası Çözümleri", query: "zor soru cozumleri sinav tarzı", duration: "21 dk" },
+            { name: "Püf Noktalarıyla Soru Kampı", query: "soru cozum kampi taktikli", duration: "16 dk" }
         ],
         "pratik": [
-            { name: "Hizli Tekrar ve Taktikler", modifier: "pratik taktikler kisa ozet", duration: "10 dk" },
-            { name: "Kritik Formuller ve Siralar", modifier: "hafiza teknikleri ozet", duration: "12 dk" },
-            { name: "Kisa Yollarla Cozum", modifier: "puf noktalarla pratik", duration: "09 dk" }
+            { name: "Hızlı Tekrar ve Özet", query: "pratik taktikler kisa ozet tekrar", duration: "10 dk" },
+            { name: "Kritik Formüller ve Notlar", query: "formuller ve kisa yollar", duration: "12 dk" },
+            { name: "Pratik Çözüm Yolları", query: "puf noktalarla pratik cozum", duration: "09 dk" }
         ],
         "cikmis": [
-            { name: "OSYM Arsiv Analizi", modifier: "cikmis sorular ve cozumleri", duration: "15 dk" },
-            { name: "Son 5 Yilin Cikmis Sorulari", modifier: "cikmis soru analiz kampi", duration: "24 dk" },
-            { name: "MEB Kazanim Testleri", modifier: "meb ornek sorular cozumleri", duration: "14 dk" }
+            { name: "ÖSYM Arşiv & Çıkmış Sorular", query: "cikmis sorular ve ayrintili cozumleri", duration: "15 dk" },
+            { name: "Son Yılların Çıkmış Soruları", query: "cikmis soru analizi", duration: "24 dk" },
+            { name: "MEB Kazanım Testi Çözümleri", query: "meb ornek sorular cozumleri", duration: "14 dk" }
         ],
         "tekrar": [
-            { name: "Kampus Full Tekrar", modifier: "full tekrar kampi", duration: "45 dk" },
-            { name: "Sifirdan Zirveye Genel Tekrar", modifier: "hizli genel tekrar", duration: "38 dk" },
-            { name: "Eksik Kapatma Kampi", modifier: "1 gunde konu bitirme", duration: "50 dk" }
+            { name: "Full Tekrar Kampı", query: "full tekrar kampi konu bitirme", duration: "45 dk" },
+            { name: "Sıfırdan Zirveye Genel Tekrar", query: "hizli genel tekrar kampi", duration: "38 dk" },
+            { name: "1 Günde Konu Bitirme", query: "konu tekrar kampi hizlandirilmis", duration: "50 dk" }
         ]
     };
 
     const categoryKeys = ["konu", "soru", "pratik", "cikmis", "tekrar"];
     const categoryTitles = {
-        "konu": "Konu Anlatimi (Sifirdan)",
-        "soru": "Soru Cozum Kampi",
-        "pratik": "Pratik Taktikler & Ozet",
-        "cikmis": "Cikmis Soru Analizi",
+        "konu": "Konu Anlatımı (Sıfırdan)",
+        "soru": "Soru Çözüm Kampı",
+        "pratik": "Pratik Taktikler & Özet",
+        "cikmis": "Çıkmış Soru Analizi",
         "tekrar": "Full Tekrar / Kamp"
     };
 
@@ -274,7 +274,7 @@
         const videoList = document.getElementById('videoList');
 
         if (!topic) {
-            alert('Lutfen konuyu yazin!');
+            alert('Lütfen konuyu yazın!');
             return;
         }
 
@@ -288,7 +288,7 @@
 
             let html = `
                 <div style="margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);">
-                    Hedef: <strong style="color: var(--text);">${grade}. Sinif - ${topic}</strong>
+                    Hedef: <strong style="color: var(--text);">${grade}. Sınıf - ${topic}</strong>
                 </div>
             `;
 
@@ -318,7 +318,8 @@
         const pool = channelPools[catKey];
         const selectedAlt = pool[altIndex % pool.length];
         
-        const fullQuery = encodeURIComponent(`${grade}. sinif ${topic} ${selectedAlt.modifier}`);
+        // Arama sorgusunu YouTube'un doğrudan doğru videoları getireceği şekilde optimize ettik
+        const fullQuery = encodeURIComponent(`${grade}. sınıf ${topic} ${selectedAlt.query}`);
         const ytUrl = `https://www.youtube.com/results?search_query=${fullQuery}`;
         const cardTitle = categoryTitles[catKey];
 
@@ -326,14 +327,14 @@
             <div class="video-card" id="video-card-${index}">
                 <div class="video-header-row">
                     <span class="video-type-badge">${cardTitle}</span>
-                    <button class="refresh-single-btn" onclick="refreshCard(${index}, '${catKey}')">Degistir</button>
+                    <button class="refresh-single-btn" onclick="refreshCard(${index}, '${catKey}')">Değiştir</button>
                 </div>
                 <div class="video-title">${topic} - ${selectedAlt.name}</div>
                 <div class="video-meta">
-                    <span>YouTube Seckisi</span>
+                    <span>YouTube Seçkisi</span>
                     <span>Ort. ${selectedAlt.duration}</span>
                 </div>
-                <a href="${ytUrl}" target="_blank" class="watch-btn">Videolari Listele</a>
+                <a href="${ytUrl}" target="_blank" class="watch-btn">Videoları Listele</a>
             </div>
         `;
     }
