@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KonuMatik</title>
+    <title>KonuMatik Pro</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -13,6 +13,8 @@
             --text: #f8fafc;
             --text-secondary: #94a3b8;
             --border: #334155;
+            --danger: #ef4444;
+            --success: #22c55e;
         }
 
         * {
@@ -32,25 +34,112 @@
             padding: 20px;
         }
 
+        .top-bar {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            font-size: 1.4rem;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .top-title {
+            margin-left: 15px;
+            font-size: 1.4rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border);
+            box-shadow: 5px 0 25px rgba(0,0,0,0.5);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .sidebar-header h2 {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .menu-item {
+            background: none;
+            border: none;
+            color: var(--text);
+            text-align: left;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+
+        .menu-item:hover {
+            background-color: var(--border);
+            color: var(--accent);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
         .container {
             width: 100%;
             max-width: 600px;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        header h1 {
-            font-size: 1.8rem;
-            color: var(--accent);
-            margin-bottom: 6px;
-        }
-
-        header p {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
         }
 
         .card {
@@ -60,6 +149,14 @@
             padding: 20px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
             margin-bottom: 20px;
+        }
+
+        .section-view {
+            display: none;
+        }
+
+        .section-view.active {
+            display: block;
         }
 
         .form-group {
@@ -76,13 +173,12 @@
         select, input {
             width: 100%;
             padding: 12px;
-            background-color: var(--bg-color);
+            background-color: #0b0f19;
             border: 1px solid var(--border);
             border-radius: 8px;
             color: var(--text);
             font-size: 1rem;
             outline: none;
-            transition: border-color 0.2s;
         }
 
         select:focus, input:focus {
@@ -106,15 +202,7 @@
             background-color: var(--accent-hover);
         }
 
-        .results-section {
-            display: none;
-        }
-
-        .results-section.active {
-            display: block;
-        }
-
-        .video-card {
+        .video-card, .formula-card {
             background-color: var(--bg-color);
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -146,7 +234,6 @@
             padding: 4px 10px;
             border-radius: 4px;
             cursor: pointer;
-            transition: all 0.2s;
         }
 
         .refresh-single-btn:hover {
@@ -157,7 +244,6 @@
         .video-title {
             font-size: 0.95rem;
             font-weight: 600;
-            color: var(--text);
         }
 
         .video-meta {
@@ -170,7 +256,7 @@
         .watch-btn {
             display: inline-block;
             text-align: center;
-            background-color: #ef4444;
+            background-color: var(--danger);
             color: white;
             text-decoration: none;
             padding: 8px;
@@ -180,8 +266,69 @@
             margin-top: 4px;
         }
 
-        .watch-btn:hover {
-            background-color: #dc2626;
+        /* Net Hesaplama Tablosu (Bug Düzeltilmiş) */
+        table.net-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        table.net-table th, table.net-table td {
+            border: 1px solid var(--border);
+            padding: 6px;
+            text-align: center;
+        }
+
+        table.net-table th {
+            background-color: var(--bg-color);
+            color: var(--accent);
+        }
+
+        table.net-table input {
+            padding: 6px;
+            font-size: 0.95rem;
+            text-align: center;
+            background-color: #0b0f19;
+            color: var(--text);
+            font-weight: bold;
+        }
+
+        .net-summary {
+            background: var(--bg-color);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .net-summary div span {
+            display: block;
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-item {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
         }
 
         .loader {
@@ -195,68 +342,173 @@
 </head>
 <body>
 
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h2>KonuMatik Menü</h2>
+        <button class="close-menu" onclick="toggleMenu()">&times;</button>
+    </div>
+    <button class="menu-item" onclick="switchSection('view-konumatik')">📚 Video Bulucu</button>
+    <button class="menu-item" onclick="switchSection('view-cepformul')">📐 CepteFormül Arşivi</button>
+    <button class="menu-item" onclick="switchSection('view-ai-koctuk')">🤖 Yapay Zeka Program Sihirbazı</button>
+    <button class="menu-item" onclick="switchSection('view-nethesap')">📊 TYT-AYT Net Hesaplayıcı</button>
+</div>
+
+<div class="top-bar">
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <div class="top-title">KonuMatik Pro</div>
+</div>
+
 <div class="container">
-    <header>
-        <h1>KonuMatik</h1>
-        <p>Sınıfını seç, konuyu yaz, alternatif videoları hemen bul!</p>
-    </header>
 
-    <div class="card">
-        <div class="form-group">
-            <label for="gradeSelect">Sınıf / Seviye</label>
-            <select id="gradeSelect">
-                <option value="9">9. Sınıf</option>
-                <option value="10">10. Sınıf</option>
-                <option value="11" selected>11. Sınıf</option>
-                <option value="12">12. Sınıf / TYT-AYT</option>
-            </select>
+    <!-- 1. VİDEO BULUCU -->
+    <div id="view-konumatik" class="section-view active">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">Video Alternatif Bulucu</h3>
+            <div class="form-group">
+                <label for="gradeSelect">Sınıf / Seviye</label>
+                <select id="gradeSelect">
+                    <option value="9">9. Sınıf</option>
+                    <option value="10">10. Sınıf</option>
+                    <option value="11" selected>11. Sınıf</option>
+                    <option value="12">12. Sınıf / TYT-AYT</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="topicInput">Takıldığın Konu veya Soru</label>
+                <input type="text" id="topicInput" placeholder="Örn: Elektrostatik, Türev, Newton...">
+            </div>
+            <button class="action-btn" onclick="searchVideos()">Liste Getir</button>
         </div>
-
-        <div class="form-group">
-            <label for="topicInput">Takıldığın Konu veya Soru</label>
-            <input type="text" id="topicInput" placeholder="Örn: Elektrostatik, Kuvvet, Tork...">
+        <div class="loader" id="loader">Videolar taranıyor...</div>
+        <div class="card results-section" id="resultsSection" style="display:none;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--accent);">Video Alternatifleri</h3>
+            <div id="videoList"></div>
         </div>
-
-        <button class="action-btn" onclick="searchVideos()">Liste Getir</button>
     </div>
 
-    <div class="loader" id="loader">Videolar taranıyor...</div>
-
-    <div class="card results-section" id="resultsSection">
-        <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--accent);">Video Alternatifleri</h3>
-        <div id="videoList"></div>
+    <!-- 2. CEPTE FORMÜL (Sınıf ve Zengin Arşiv) -->
+    <div id="view-cepformul" class="section-view">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">CepteFormül Arşivi</h3>
+            <div class="form-group">
+                <label for="formSınıfSelect">Sınıf Seç</label>
+                <select id="formSınıfSelect" onchange="filterFormulas()">
+                    <option value="9">9. Sınıf</option>
+                    <option value="10">10. Sınıf</option>
+                    <option value="11" selected>11. Sınıf</option>
+                    <option value="12">12. Sınıf / TYT-AYT</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="formDersSelect">Ders Seç</label>
+                <select id="formDersSelect" onchange="filterFormulas()">
+                    <option value="fizik">Fizik</option>
+                    <option value="matematik">Matematik</option>
+                    <option value="kimya">Kimya</option>
+                    <option value="biyoloji">Biyoloji</option>
+                </select>
+            </div>
+        </div>
+        <div id="formulaListContainer"></div>
     </div>
+
+    <!-- 3. YAPAY ZEKA KOÇLUK SİHİRBAZI (Günlük/Haftalık & Tüm Dersler) -->
+    <div id="view-ai-koctuk" class="section-view">
+        <div class="card" id="aiStepChoice">
+            <h3 style="margin-bottom:15px; color:var(--accent);">🤖 Yapay Zeka Program Sihirbazı</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;">Nasıl bir çalışma programı istiyorsun?</p>
+            <button class="action-btn" style="margin-bottom:10px;" onclick="startAiProgram('gunluk')">📅 Sadece Bugün İçin Program Yap</button>
+            <button class="action-btn" style="background-color:var(--card-bg); color:var(--accent); border:1px solid var(--accent);" onclick="startAiProgram('haftalik')">📆 Tüm Hafta İçin Program Yap (Pazar Hariç)</button>
+        </div>
+
+        <div class="card" id="aiStepDays" style="display:none;">
+            <h3 style="margin-bottom:15px; color:var(--accent);" id="aiDayTitle">Gün Seçimi</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:15px;" id="aiDayDesc">Bu gün hangi dersleri çözeceksin? Seç:</p>
+            <div class="checkbox-grid" id="lessonCheckboxGroup">
+                <label class="checkbox-item"><input type="checkbox" value="Matematik"> Matematik</label>
+                <label class="checkbox-item"><input type="checkbox" value="Türkçe"> Türkçe</label>
+                <label class="checkbox-item"><input type="checkbox" value="Fizik"> Fizik</label>
+                <label class="checkbox-item"><input type="checkbox" value="Kimya"> Kimya</label>
+                <label class="checkbox-item"><input type="checkbox" value="Biyoloji"> Biyoloji</label>
+                <label class="checkbox-item"><input type="checkbox" value="Tarih"> Tarih</label>
+                <label class="checkbox-item"><input type="checkbox" value="Coğrafya"> Coğrafya</label>
+            </div>
+            <button class="action-btn" onclick="nextAiDayStep()">Devam Et ➡️</button>
+        </div>
+
+        <div class="card" id="aiStepTargets" style="display:none;">
+            <h3 style="margin-bottom:15px; color:var(--accent);">🎯 Soru Hedefleri</h3>
+            <div id="targetInputsContainer" style="margin-bottom:15px;"></div>
+            <button class="action-btn" onclick="processNextTargetStep()">İleri ➡️</button>
+        </div>
+
+        <div class="card" id="aiStepResult" style="display:none;">
+            <h3 style="margin-bottom:15px; color:var(--accent);">📋 Sana Özel Çalışma Programın</h3>
+            <div id="aiProgramOutput" style="font-size:0.9rem; line-height: 1.6; margin-bottom: 15px;"></div>
+            <button class="action-btn" onclick="window.print()" style="background-color: var(--success); color: white;">🖨️ Programı PDF Olarak Kaydet / Yazdır</button>
+        </div>
+    </div>
+
+    <!-- 4. NET HESAPLAMA -->
+    <div id="view-nethesap" class="section-view">
+        <div class="card">
+            <h3 style="margin-bottom:15px; color:var(--accent);">📊 TYT - AYT Net Hesaplama</h3>
+            <table class="net-table">
+                <thead>
+                    <tr>
+                        <th>Ders</th>
+                        <th>D</th>
+                        <th>Y</th>
+                        <th>B</th>
+                        <th>Net</th>
+                    </tr>
+                </thead>
+                <tbody id="netTableBody"></tbody>
+            </table>
+            <div class="net-summary">
+                <div>Toplam D<span id="tDogru">0</span></div>
+                <div>Toplam Y<span id="tYanlis">0</span></div>
+                <div>Toplam B<span id="tBos">0</span></div>
+                <div>Net Puan<span id="tNet">0.00</span></div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
+    function toggleMenu() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('active');
+    }
+
+    function switchSection(viewId) {
+        document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        toggleMenu();
+    }
+
+    // Video Bulucu
     const channelPools = {
         "konu": [
             { name: "Detaylı Konu Anlatımı", query: "konu anlatimi sifirdan detayli", duration: "22 dk" },
-            { name: "Mantığı ve Özet", query: "konu ozeti ve mantigi", duration: "19 dk" },
-            { name: "Formül ve Temel Anlatım", query: "konu anlatimi dersleri", duration: "25 dk" }
+            { name: "Mantığı ve Özet", query: "konu ozeti ve mantigi", duration: "19 dk" }
         ],
         "soru": [
             { name: "ÖSYM Tarzı Soru Çözümü", query: "soru cozumu osym tarzi yeni nesil", duration: "18 dk" },
-            { name: "Zor Soru Bankası Çözümleri", query: "zor soru cozumleri sinav tarzı", duration: "21 dk" },
-            { name: "Püf Noktalarıyla Soru Kampı", query: "soru cozum kampi taktikli", duration: "16 dk" }
+            { name: "Zor Soru Bankası Çözümleri", query: "zor soru cozumleri sinav tarzi", duration: "21 dk" }
         ],
         "pratik": [
-            { name: "Hızlı Tekrar ve Özet", query: "pratik taktikler kisa ozet tekrar", duration: "10 dk" },
-            { name: "Kritik Formüller ve Notlar", query: "formuller ve kisa yollar", duration: "12 dk" },
-            { name: "Pratik Çözüm Yolları", query: "puf noktalarla pratik cozum", duration: "09 dk" }
+            { name: "Hızlı Tekrar ve Özet", query: "pratik taktikler kisa ozet tekrar", duration: "10 dk" }
         ],
         "cikmis": [
-            { name: "ÖSYM Arşiv & Çıkmış Sorular", query: "cikmis sorular ve ayrintili cozumleri", duration: "15 dk" },
-            { name: "Son Yılların Çıkmış Soruları", query: "cikmis soru analizi", duration: "24 dk" },
-            { name: "MEB Kazanım Testi Çözümleri", query: "meb ornek sorular cozumleri", duration: "14 dk" }
+            { name: "ÖSYM Arşiv & Çıkmış Sorular", query: "cikmis sorular ve ayrintili cozumleri", duration: "15 dk" }
         ],
         "tekrar": [
-            { name: "Full Tekrar Kampı", query: "full tekrar kampi konu bitirme", duration: "45 dk" },
-            { name: "Sıfırdan Zirveye Genel Tekrar", query: "hizli genel tekrar kampi", duration: "38 dk" },
-            { name: "1 Günde Konu Bitirme", query: "konu tekrar kampi hizlandirilmis", duration: "50 dk" }
+            { name: "Full Tekrar Kampı", query: "full tekrar kampi konu bitirme", duration: "45 dk" }
         ]
     };
-
     const categoryKeys = ["konu", "soru", "pratik", "cikmis", "tekrar"];
     const categoryTitles = {
         "konu": "Konu Anlatımı (Sıfırdan)",
@@ -273,31 +525,20 @@
         const resultsSection = document.getElementById('resultsSection');
         const videoList = document.getElementById('videoList');
 
-        if (!topic) {
-            alert('Lütfen konuyu yazın!');
-            return;
-        }
-
+        if (!topic) { alert('Lütfen konuyu yazın!'); return; }
         loader.style.display = 'block';
-        resultsSection.classList.remove('active');
+        resultsSection.style.display = 'none';
         videoList.innerHTML = '';
 
         setTimeout(() => {
             loader.style.display = 'none';
-            resultsSection.classList.add('active');
-
-            let html = `
-                <div style="margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);">
-                    Hedef: <strong style="color: var(--text);">${grade}. Sınıf - ${topic}</strong>
-                </div>
-            `;
-
+            resultsSection.style.display = 'block';
+            let html = `<div style="margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);">Hedef: <strong style="color: var(--text);">${grade}. Sınıf - ${topic}</strong></div>`;
             categoryKeys.forEach((catKey, index) => {
                 html += generateCardHtml(index, catKey, grade, topic, 0);
             });
-
             videoList.innerHTML = html;
-        }, 500);
+        }, 400);
     }
 
     function refreshCard(index, catKey) {
@@ -305,7 +546,6 @@
         const topic = document.getElementById('topicInput').value.trim();
         const pool = channelPools[catKey];
         const randomAltIndex = Math.floor(Math.random() * pool.length);
-
         const cardContainer = document.getElementById(`video-card-${index}`);
         if (cardContainer) {
             const tempDiv = document.createElement('div');
@@ -317,27 +557,211 @@
     function generateCardHtml(index, catKey, grade, topic, altIndex) {
         const pool = channelPools[catKey];
         const selectedAlt = pool[altIndex % pool.length];
-        
-        // Arama sorgusunu YouTube'un doğrudan doğru videoları getireceği şekilde optimize ettik
         const fullQuery = encodeURIComponent(`${grade}. sınıf ${topic} ${selectedAlt.query}`);
         const ytUrl = `https://www.youtube.com/results?search_query=${fullQuery}`;
-        const cardTitle = categoryTitles[catKey];
-
         return `
             <div class="video-card" id="video-card-${index}">
                 <div class="video-header-row">
-                    <span class="video-type-badge">${cardTitle}</span>
+                    <span class="video-type-badge">${categoryTitles[catKey]}</span>
                     <button class="refresh-single-btn" onclick="refreshCard(${index}, '${catKey}')">Değiştir</button>
                 </div>
                 <div class="video-title">${topic} - ${selectedAlt.name}</div>
-                <div class="video-meta">
-                    <span>YouTube Seçkisi</span>
-                    <span>Ort. ${selectedAlt.duration}</span>
-                </div>
+                <div class="video-meta"><span>YouTube Seçkisi</span><span>Ort. ${selectedAlt.duration}</span></div>
                 <a href="${ytUrl}" target="_blank" class="watch-btn">Videoları Listele</a>
             </div>
         `;
     }
+
+    // Cepte Formül Arşivi (Zenginleştirilmiş & Açıklamalı)
+    const formulaDatabase = {
+        "fizik": [
+            { title: "Newton'un İkinci Yasası", formula: "F = m · a", desc: "Cisme etkiyen net kuvveti, kütle ve ivmeyle ilişkilendirmek için kullanılır." },
+            { title: "Kinetik Enerji", formula: "E_k = 1/2 · m · v²", desc: "Hız sahibi hareketli cisimlerin mekanik enerjisini hesaplamada kullanılır." },
+            { title: "Potansiyel Enerji", formula: "E_p = m · g · h", desc: "Yer çekimi alanındaki cisimlerin yükseklik enerjisini bulmak için kullanılır." },
+            { title: "Elektriksel Kuvvet (Coulomb)", formula: "F = k · (q₁ · q₂) / d²", desc: "Yüklü iki cisim arasındaki elektriksel itme veya çekim kuvvetini hesaplar." },
+            { title: "Oms Yasası", formula: "V = I · R", desc: "Bir devredeki gerilim, akım ve direnç hesaplamalarında kullanılır." }
+        ],
+        "matematik": [
+            { title: "İkinci Dereceden Denklem Kökleri", formula: "x = (-b ± √(Δ)) / 2a", desc: "ax² + bx + c = 0 şeklindeki denklemlerin köklerini bulur." },
+            { title: "Diskriminant (Delta)", formula: "Δ = b² - 4ac", desc: "Kök sayısını ve köklerin türünü incelemek için kullanılır." },
+            { title: "Aritmetik Dizi Terim Formülü", formula: "a_n = a₁ + (n - 1) · r", desc: "Aritmetik dizilerde istenen n. terimi bulmaya yarar." },
+            { title: "Logaritma Temel Kural", formula: "log_a(x · y) = log_a(x) + log_a(y)", desc: "Çarpım halindeki logaritmik ifadeleri ayırmada kullanılır." },
+            { title: "Türev Çarpım Kuralı", formula: "[f(x)·g(x)]' = f'(x)g(x) + g'(x)f(x)", desc: "İki fonksiyonun çarpım durumundaki türevini almak için kullanılır." }
+        ],
+        "kimya": [
+            { title: "İdeal Gaz Denklemi", formula: "P · V = n · R · T", desc: "Gazların basınç, hacim, mol ve sıcaklık değerlerini bağlar." },
+            { title: "Molarite (Derişim)", formula: "M = n / V", desc: "1 litre çözeltide çözünen maddenin mol miktarını hesaplar." },
+            { title: "Kütlece Yüzde Derişim", formula: "% = (Çözünen / Çözelti) · 100", desc: "Çözeltideki madde oranını yüzde cinsinden bulur." }
+        ],
+        "biyoloji": [
+            { title: "Fotosentez Denklemi", formula: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂", desc: "Bitkilerin ışık enerjisiyle besin ve oksijen üretimini özetler." },
+            { title: "Solunum Verimi", formula: "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP", desc: "Hücre içinde glikozun parçalanarak enerji üretilmesini gösterir." }
+        ]
+    };
+
+    function filterFormulas() {
+        const sinif = document.getElementById('formSınıfSelect').value;
+        const ders = document.getElementById('formDersSelect').value;
+        const container = document.getElementById('formulaListContainer');
+        const list = formulaDatabase[ders] || [];
+
+        let html = `<div style="margin-bottom:10px; font-size:0.85rem; color:var(--accent);">Seviye: ${sinif}. Sınıf - ${ders.toUpperCase()}</div>`;
+        list.forEach(item => {
+            html += `
+                <div class="formula-card">
+                    <div class="video-header-row"><span class="video-type-badge">${ders.toUpperCase()}</span></div>
+                    <div class="video-title">${item.title}</div>
+                    <div style="font-size: 1.05rem; color: var(--accent); font-weight: bold; background: var(--bg-color); padding: 8px; border-radius: 6px;">${item.formula}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">${item.desc}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // Yapay Zeka Program Sihirbazı Mantığı (Günlük/Haftalık & Adım Adım)
+    let aiMode = 'gunluk'; // gunluk veya haftalik
+    let weekDays = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+    let currentDayIndex = 0;
+    let accumulatedProgramData = {};
+
+    function startAiProgram(mode) {
+        aiMode = mode;
+        currentDayIndex = 0;
+        accumulatedProgramData = {};
+        document.getElementById('aiStepChoice').style.display = 'none';
+        if (aiMode === 'gunluk') {
+            document.getElementById('aiDayTitle').innerText = "Bugünün Dersleri";
+            document.getElementById('aiDayDesc').innerText = "Bugün hangi dersleri çalışacaksın? Seç:";
+        } else {
+            document.getElementById('aiDayTitle').innerText = `Haftalık Program (${weekDays[currentDayIndex]})`;
+            document.getElementById('aiDayDesc').innerText = `Pazartesi günü hangi dersleri çalışacaksın? Seç:`;
+        }
+        document.getElementById('aiStepDays').style.display = 'block';
+    }
+
+    function nextAiDayStep() {
+        const checkboxes = document.querySelectorAll('#lessonCheckboxGroup input[type="checkbox"]:checked');
+        if (checkboxes.length === 0) { alert('Lütfen en az bir ders seçin!'); return; }
+        
+        let selectedLessons = [];
+        checkboxes.forEach(cb => selectedLessons.push(cb.value));
+        
+        // Seçilenleri kaydet ve hedef ekranına geç
+        let currentDayName = (aiMode === 'gunluk') ? "Bugün" : weekDays[currentDayIndex];
+        accumulatedProgramData[currentDayName] = selectedLessons;
+
+        document.getElementById('aiStepDays').style.display = 'none';
+        
+        // Soru hedef ekranını doldur
+        let targetHtml = `<p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">Seçtiğin dersler için soru hedeflerini gir:</p>`;
+        selectedLessons.forEach(les => {
+            targetHtml += `
+                <div class="form-group">
+                    <label>${les} Soru Hedefi</label>
+                    <input type="number" class="target-input-field" data-lesson="${les}" placeholder="Örn: 40" value="30">
+                </div>
+            `;
+        });
+        document.getElementById('targetInputsContainer').innerHTML = targetHtml;
+        document.getElementById('aiStepTargets').style.display = 'block';
+    }
+
+    function processNextTargetStep() {
+        const inputs = document.querySelectorAll('.target-input-field');
+        let targets = {};
+        inputs.forEach(inp => {
+            targets[inp.getAttribute('data-lesson')] = inp.value || 30;
+        });
+
+        let currentDayName = (aiMode === 'gunluk') ? "Bugün" : weekDays[currentDayIndex];
+        accumulatedProgramData[currentDayName + "_targets"] = targets;
+
+        if (aiMode === 'haftalik' && currentDayIndex < weekDays.length - 1) {
+            currentDayIndex++;
+            // Checkbox'ları sıfırla ve sonraki güne geç
+            document.querySelectorAll('#lessonCheckboxGroup input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.getElementById('aiDayTitle').innerText = `Haftalık Program (${weekDays[currentDayIndex]})`;
+            document.getElementById('aiDayDesc').innerText = `${weekDays[currentDayIndex]} günü hangi dersleri çalışacaksın? Seç:`;
+            document.getElementById('aiStepTargets').style.display = 'none';
+            document.getElementById('aiStepDays').style.display = 'block';
+        } else {
+            // Programı üret ve göster
+            document.getElementById('aiStepTargets').style.display = 'none';
+            renderFinalProgram();
+        }
+    }
+
+    function renderFinalProgram() {
+        let outputHtml = `<strong>Seçim Türü:</strong> ${aiMode === 'gunluk' ? 'Günlük Özel Program' : 'Haftalık Program (Pazar Tatil)'}<br><br>`;
+        
+        let daysToIterate = (aiMode === 'gunluk') ? ["Bugün"] : weekDays;
+        daysToIterate.forEach(day => {
+            let lessons = accumulatedProgramData[day];
+            let targets = accumulatedProgramData[day + "_targets"];
+            if (lessons && targets) {
+                outputHtml += `📌 <strong>${day}:</strong><br>`;
+                lessons.forEach(l => {
+                    outputHtml += `&nbsp;&nbsp;• ${l}: ${targets[l]} Soru Hedefi + Konu Tekrarı<br>`;
+                });
+                outputHtml += `<br>`;
+            }
+        });
+
+        if (aiMode === 'haftalik') {
+            outputHtml += `🏖️ <strong>Pazar:</strong> Dinlenme, Genel Deneme Analizi ve Haftalık Değerlendirme!`;
+        }
+
+        document.getElementById('aiProgramOutput').innerHTML = outputHtml;
+        document.getElementById('aiStepResult').style.display = 'block';
+    }
+
+    // Net Hesaplama Tablosu (Bug Düzeltilmiş)
+    const derslerListesi = ["Türkçe", "Matematik", "Sosyal Bilgiler", "Fen Bilimleri", "TYT Matematik", "AYT Fizik", "AYT Kimya", "AYT Biyoloji"];
+    
+    function initNetTable() {
+        const tbody = document.getElementById('netTableBody');
+        let html = '';
+        derslerListesi.forEach((ders, idx) => {
+            html += `
+                <tr>
+                    <td style="text-align:left; font-weight:600;">${ders}</td>
+                    <td><input type="number" id="d_${idx}" value="0" oninput="hesaplaNet()"></td>
+                    <td><input type="number" id="y_${idx}" value="0" oninput="hesaplaNet()"></td>
+                    <td><input type="number" id="b_${idx}" value="0" oninput="hesaplaNet()"></td>
+                    <td id="net_${idx}" style="font-weight:bold; color:var(--accent);">0.00</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+        hesaplaNet();
+    }
+
+    function hesaplaNet() {
+        let toplamD = 0, toplamY = 0, toplamB = 0, toplamNet = 0;
+        derslerListesi.forEach((_, idx) => {
+            let d = parseFloat(document.getElementById(`d_${idx}`).value) || 0;
+            let y = parseFloat(document.getElementById(`y_${idx}`).value) || 0;
+            let b = parseFloat(document.getElementById(`b_${idx}`).value) || 0;
+            let net = d - (y * 0.25);
+            
+            document.getElementById(`net_${idx}`).innerText = net.toFixed(2);
+            toplamD += d;
+            toplamY += y;
+            toplamB += b;
+            toplamNet += net;
+        });
+
+        document.getElementById('tDogru').innerText = toplamD;
+        document.getElementById('tYanlis').innerText = toplamY;
+        document.getElementById('tBos').innerText = toplamB;
+        document.getElementById('tNet').innerText = toplamNet.toFixed(2);
+    }
+
+    window.onload = function() {
+        filterFormulas();
+        initNetTable();
+    };
 </script>
 
 </body>
