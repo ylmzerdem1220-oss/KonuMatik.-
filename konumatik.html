@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KonuMatik</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent);
+        }
+
+        button.action-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button.action-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .video-card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .video-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .video-type-badge {
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .refresh-single-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .refresh-single-btn:hover {
+            background-color: var(--border);
+            color: var(--text);
+        }
+
+        .video-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .video-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .watch-btn {
+            display: inline-block;
+            text-align: center;
+            background-color: #ef4444;
+            color: white;
+            text-decoration: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .watch-btn:hover {
+            background-color: #dc2626;
+        }
+
+        .loader {
+            text-align: center;
+            padding: 20px;
+            color: var(--accent);
+            display: none;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>KonuMatik</h1>
+        <p>Sinifini sec, konuyu yaz, alternatif videoları hemen bul!</p>
+    </header>
+
+    <div class="card">
+        <div class="form-group">
+            <label for="gradeSelect">Sinif / Seviye</label>
+            <select id="gradeSelect">
+                <option value="9">9. Sinif</option>
+                <option value="10">10. Sinif</option>
+                <option value="11">11. Sinif</option>
+                <option value="12" selected>12. Sinif / TYT-AYT</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="topicInput">Takildigin Konu veya Soru</label>
+            <input type="text" id="topicInput" placeholder="Orn: Turev, Newton Kanunlari...">
+        </div>
+
+        <button class="action-btn" onclick="searchVideos()">Liste Getir</button>
+    </div>
+
+    <div class="loader" id="loader">Videolar taraniyor...</div>
+
+    <div class="card results-section" id="resultsSection">
+        <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--accent);">Video Alternatifleri</h3>
+        <div id="videoList"></div>
+    </div>
+</div>
+
+<script>
+    const channelPools = {
+        "konu": [
+            { name: "Rehber Matematik / Fizik Net", modifier: "konu anlatimi sifirdan detayli", duration: "22 dk" },
+            { name: "Senol Hoca Anlatimiyla", modifier: "konu ozeti ve mantigi", duration: "19 dk" },
+            { name: "Tunc Kanturk Tarzi", modifier: "formul mantigi ile konu", duration: "25 dk" }
+        ],
+        "soru": [
+            { name: "OSYM Ne Sorar? Kampi", modifier: "soru cozumu OSYM tarzi", duration: "18 dk" },
+            { name: "Zor Soru Bankasi Cozumleri", modifier: "yeni nesil soru cozumleri", duration: "21 dk" },
+            { name: "Derece Ogrencisi Taktiği", modifier: "pratik soru cozum kampi", duration: "16 dk" }
+        ],
+        "pratik": [
+            { name: "Hizli Tekrar ve Taktikler", modifier: "pratik taktikler kisa ozet", duration: "10 dk" },
+            { name: "Kritik Formuller ve Siralar", modifier: "hafiza teknikleri ozet", duration: "12 dk" },
+            { name: "Kisa Yollarla Cozum", modifier: "puf noktalarla pratik", duration: "09 dk" }
+        ],
+        "cikmis": [
+            { name: "OSYM Arsiv Analizi", modifier: "cikmis sorular ve cozumleri", duration: "15 dk" },
+            { name: "Son 5 Yilin Cikmis Sorulari", modifier: "cikmis soru analiz kampi", duration: "24 dk" },
+            { name: "MEB Kazanim Testleri", modifier: "meb ornek sorular cozumleri", duration: "14 dk" }
+        ],
+        "tekrar": [
+            { name: "Kampus Full Tekrar", modifier: "full tekrar kampi", duration: "45 dk" },
+            { name: "Sifirdan Zirveye Genel Tekrar", modifier: "hizli genel tekrar", duration: "38 dk" },
+            { name: "Eksik Kapatma Kampi", modifier: "1 gunde konu bitirme", duration: "50 dk" }
+        ]
+    };
+
+    const categoryKeys = ["konu", "soru", "pratik", "cikmis", "tekrar"];
+    const categoryTitles = {
+        "konu": "Konu Anlatimi (Sifirdan)",
+        "soru": "Soru Cozum Kampi",
+        "pratik": "Pratik Taktikler & Ozet",
+        "cikmis": "Cikmis Soru Analizi",
+        "tekrar": "Full Tekrar / Kamp"
+    };
+
+    function searchVideos() {
+        const grade = document.getElementById('gradeSelect').value;
+        const topic = document.getElementById('topicInput').value.trim();
+        const loader = document.getElementById('loader');
+        const resultsSection = document.getElementById('resultsSection');
+        const videoList = document.getElementById('videoList');
+
+        if (!topic) {
+            alert('Lutfen konuyu yazin!');
+            return;
+        }
+
+        loader.style.display = 'block';
+        resultsSection.classList.remove('active');
+        videoList.innerHTML = '';
+
+        setTimeout(() => {
+            loader.style.display = 'none';
+            resultsSection.classList.add('active');
+
+            let html = `
+                <div style="margin-bottom: 14px; font-size: 0.85rem; color: var(--text-secondary);">
+                    Hedef: <strong style="color: var(--text);">${grade}. Sinif - ${topic}</strong>
+                </div>
+            `;
+
+            categoryKeys.forEach((catKey, index) => {
+                html += generateCardHtml(index, catKey, grade, topic, 0);
+            });
+
+            videoList.innerHTML = html;
+        }, 500);
+    }
+
+    function refreshCard(index, catKey) {
+        const grade = document.getElementById('gradeSelect').value;
+        const topic = document.getElementById('topicInput').value.trim();
+        const pool = channelPools[catKey];
+        const randomAltIndex = Math.floor(Math.random() * pool.length);
+
+        const cardContainer = document.getElementById(`video-card-${index}`);
+        if (cardContainer) {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = generateCardHtml(index, catKey, grade, topic, randomAltIndex);
+            cardContainer.innerHTML = tempDiv.firstElementChild.innerHTML;
+        }
+    }
+
+    function generateCardHtml(index, catKey, grade, topic, altIndex) {
+        const pool = channelPools[catKey];
+        const selectedAlt = pool[altIndex % pool.length];
+        
+        const fullQuery = encodeURIComponent(`${grade}. sinif ${topic} ${selectedAlt.modifier}`);
+        const ytUrl = `https://www.youtube.com/results?search_query=${fullQuery}`;
+        const cardTitle = categoryTitles[catKey];
+
+        return `
+            <div class="video-card" id="video-card-${index}">
+                <div class="video-header-row">
+                    <span class="video-type-badge">${cardTitle}</span>
+                    <button class="refresh-single-btn" onclick="refreshCard(${index}, '${catKey}')">Degistir</button>
+                </div>
+                <div class="video-title">${topic} - ${selectedAlt.name}</div>
+                <div class="video-meta">
+                    <span>YouTube Seckisi</span>
+                    <span>Ort. ${selectedAlt.duration}</span>
+                </div>
+                <a href="${ytUrl}" target="_blank" class="watch-btn">Videolari Listele</a>
+            </div>
+        `;
+    }
+</script>
+
+</body>
+</html>
